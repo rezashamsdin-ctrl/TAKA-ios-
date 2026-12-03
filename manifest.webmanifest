@@ -1,0 +1,10 @@
+{
+  "name": "TAKA DEPLOY",
+  "short_name": "TAKA DEPLOY",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0d0d",
+  "theme_color": "#101313",
+  "description": "مدیریت ساخت و توزیع برنامه‌های iOS",
+  "icons": []
+}
