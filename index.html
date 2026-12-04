@@ -15,7 +15,8 @@ main{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-co
 .hero{padding:22px 20px;border:1px solid #4b452d;border-radius:22px;background:linear-gradient(130deg,#1b211d,#111514 70%);box-shadow:0 14px 40px #0005}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1px}.hero h1{font-size:25px;line-height:1.5;margin:10px 0}.hero p{color:#c1c9c3;line-height:1.9;font-size:14px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:7px}
 .panel{margin-top:13px}.panel h2{font-size:16px;margin:0 0 13px}.field{display:block;margin:12px 0 6px;color:#c5cec8;font-size:13px}input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #38413d;background:#0d1110;color:#fff;font-size:16px;outline:none}button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:750;cursor:pointer}.primary{width:100%;background:var(--gold);color:#1b1a14;margin-top:14px}.secondary{background:#252d29;color:#e9eee9}.notice{border-right:3px solid var(--gold);background:#252317;padding:12px;border-radius:9px;color:#e5dcc0;font-size:12px;line-height:1.9;margin-top:12px}
-.job{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.job:last-child{border:0}.job b{font-size:14px}.job small{display:block;color:var(--muted);margin-top:5px}.pill{font-size:11px;color:var(--gold);border:1px solid #65552e;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.job{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.job:last-child{border:0}.job b{font-size:14px}.job small{display:block;color:var(--muted);margin-top:5px}.job a{color:var(--green);text-decoration:none;word-break:break-all}.pill{font-size:11px;color:var(--gold);border:1px solid #65552e;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.actions{display:flex;gap:6px;margin-top:8px}.mini{padding:8px 12px;font-size:12px;border-radius:9px}.danger{background:#3a2323;color:#f0b4b4}.cancel{width:100%;margin-top:8px;display:none}
 footer{text-align:center;color:#78837c;font-size:11px;padding:22px 0 8px;line-height:1.8}
 @media(min-width:600px){body{padding-top:28px}.hero{padding:30px}.hero h1{font-size:32px}}
 </style>
@@ -32,13 +33,14 @@ footer{text-align:center;color:#78837c;font-size:11px;padding:22px 0 8px;line-he
 <div class="stat"><small>پروژه‌های ثبت‌شده</small><strong id="projectCount">۰</strong></div>
 <div class="stat"><small>درخواست‌های ساخت</small><strong id="jobCount">۰</strong></div>
 </section>
-<section class="panel">
-<h2>ثبت پروژه جدید</h2>
+<section class="panel" id="formPanel">
+<h2 id="formTitle">ثبت پروژه جدید</h2>
 <label class="field" for="project">نام پروژه</label><input id="project" placeholder="مثلاً TAKA-SPORT VISION" maxlength="60">
 <label class="field" for="source">منبع کد</label><input id="source" placeholder="لینک مخزن Git (در نسخه نمایشی اختیاری است)">
 <label class="field" for="method">روش توزیع موردنظر</label>
 <select id="method"><option>TestFlight</option><option>Ad Hoc — دستگاه‌های ثبت‌شده</option><option>App Store</option><option>نیازمند بررسی</option></select>
 <button class="primary" id="add">ثبت درخواست ساخت آزمایشی</button>
+<button class="secondary cancel" id="cancelEdit">لغو ویرایش</button>
 <div class="notice">نسخه نمایشی: درخواست فقط روی همین مرورگر ذخیره می‌شود و هنوز به سرور ساخت متصل نیست. برای دریافت IPA واقعی، سرویس Backend، macOS/Xcode و امضای معتبر لازم است.</div>
 </section>
 <section class="panel">
@@ -49,26 +51,73 @@ footer{text-align:center;color:#78837c;font-size:11px;padding:22px 0 8px;line-he
 <h2>مسیر نصب پنل روی آیفون</h2>
 <p class="muted" style="line-height:1.9;font-size:13px">این سایت را در Safari باز کنید، دکمه Share را بزنید و Add to Home Screen را انتخاب کنید. آیکون پنل به صفحه اصلی اضافه می‌شود. این قابلیت پنل وب را نصب می‌کند، نه فایل IPA برنامه‌های دیگر را.</p>
 </section>
-<footer>TAKA DEPLOY · A SHAMS HOLDING INITIATIVE<br>نمونه اولیه رابط کاربری — نسخه 0.1</footer>
+<footer>TAKA DEPLOY · A SHAMS HOLDING INITIATIVE<br>نمونه اولیه رابط کاربری — نسخه 0.2</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const KEY='takaDeployItems';
 let items=[];
-try{items=JSON.parse(localStorage.getItem('takaDeployItems')||'[]')}catch(e){}
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+items.forEach(x=>{if(!x.id)x.id=newId()});
+let editingId=null;
 const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sourceHtml(src){
+ if(!src)return'';
+ const safe=escapeHtml(src);
+ return /^https?:\/\//i.test(src)?`<small><a href="${safe}" target="_blank" rel="noopener">${safe}</a></small>`:`<small>${safe}</small>`;
+}
 function render(){
  $('projectCount').textContent=fa(items.length);
  $('jobCount').textContent=fa(items.length);
- $('jobs').innerHTML=items.length?items.map((x,i)=>`<div class="job"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.method)} · ${escapeHtml(x.date)}</small></div><span class="pill">ثبت آزمایشی</span></div>`).join(''):'<p class="muted">هنوز پروژه‌ای ثبت نشده است.</p>';
+ $('jobs').innerHTML=items.length?items.map(x=>`<div class="job"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.method)} · ${escapeHtml(x.date)}</small>${sourceHtml(x.source)}<div class="actions"><button class="secondary mini" data-act="edit" data-id="${x.id}">ویرایش</button><button class="mini danger" data-act="del" data-id="${x.id}">حذف</button></div></div><span class="pill">ثبت آزمایشی</span></div>`).join(''):'<p class="muted">هنوز پروژه‌ای ثبت نشده است.</p>';
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function resetForm(){
+ editingId=null;
+ $('project').value='';$('source').value='';$('method').selectedIndex=0;
+ $('formTitle').textContent='ثبت پروژه جدید';
+ $('add').textContent='ثبت درخواست ساخت آزمایشی';
+ $('cancelEdit').style.display='none';
+}
+function startEdit(id){
+ const x=items.find(i=>i.id===id); if(!x)return;
+ editingId=id;
+ $('project').value=x.name||'';$('source').value=x.source||'';
+ const sel=$('method'); [...sel.options].forEach(o=>{if(o.text===x.method)sel.value=o.text});
+ $('formTitle').textContent='ویرایش پروژه';
+ $('add').textContent='ذخیره تغییرات';
+ $('cancelEdit').style.display='block';
+ $('formPanel').scrollIntoView({behavior:'smooth'});
+ $('project').focus();
+}
+$('jobs').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-act]'); if(!btn)return;
+ const id=btn.dataset.id;
+ if(btn.dataset.act==='edit'){startEdit(id)}
+ else if(btn.dataset.act==='del'){
+  const x=items.find(i=>i.id===id);
+  if(confirm('«'+(x?x.name:'')+'» حذف شود؟')){
+   items=items.filter(i=>i.id!==id);
+   if(editingId===id)resetForm();
+   persist();render();
+  }
+ }
+});
+$('cancelEdit').addEventListener('click',resetForm);
 $('add').addEventListener('click',()=>{
  const name=$('project').value.trim(); if(!name){$('project').focus();return;}
- items.unshift({name,source:$('source').value.trim(),method:$('method').value,date:new Date().toLocaleDateString('fa-IR')});
- try{localStorage.setItem('takaDeployItems',JSON.stringify(items));}catch(e){}
- $('project').value='';$('source').value='';render();
+ const data={name,source:$('source').value.trim(),method:$('method').value};
+ if(editingId){
+  const x=items.find(i=>i.id===editingId);
+  if(x)Object.assign(x,data);
+ }else{
+  items.unshift({id:newId(),...data,date:new Date().toLocaleDateString('fa-IR')});
+ }
+ persist();resetForm();render();
 });
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-render();
+persist();render();
 </script>
 </body></html>
